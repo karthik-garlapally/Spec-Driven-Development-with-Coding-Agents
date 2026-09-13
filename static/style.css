@@ -1,0 +1,235 @@
+/* ============================================================
+   AgentClinic — Base Stylesheet
+   Phase 1: Hello Hono placeholder styles
+   ============================================================ */
+
+/* ------ Custom Properties ------ */
+:root {
+  /* Colours */
+  --colour-bg:           #0f1117;
+  --colour-surface:      #1a1d27;
+  --colour-surface-alt:  #22263a;
+  --colour-border:       rgba(255, 255, 255, 0.08);
+  --colour-primary:      #7c6af7;
+  --colour-primary-dark: #6355d8;
+  --colour-accent:       #38bdf8;
+  --colour-text:         #e2e8f0;
+  --colour-text-muted:   #94a3b8;
+  --colour-text-faint:   #475569;
+
+  /* Typography */
+  --font-sans:   'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono:   'JetBrains Mono', 'Fira Code', monospace;
+
+  /* Spacing */
+  --space-xs:  0.25rem;
+  --space-sm:  0.5rem;
+  --space-md:  1rem;
+  --space-lg:  1.5rem;
+  --space-xl:  2.5rem;
+  --space-2xl: 4rem;
+
+  /* Radii */
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+
+  /* Transitions */
+  --transition: 200ms ease;
+}
+
+/* ------ Reset ------ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 16px; scroll-behavior: smooth; }
+body {
+  font-family: var(--font-sans);
+  background-color: var(--colour-bg);
+  color: var(--colour-text);
+  line-height: 1.6;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+img, svg { display: block; max-width: 100%; }
+a { color: inherit; text-decoration: none; }
+
+/* ------ Google Fonts ------ */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+/* ------ Header ------ */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(15, 17, 23, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--colour-border);
+}
+.header-inner {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: var(--space-md) var(--space-xl);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.logo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  font-weight: 700;
+  font-size: 1.15rem;
+  letter-spacing: -0.02em;
+  transition: opacity var(--transition);
+}
+.logo:hover { opacity: 0.8; }
+.logo-icon { font-size: 1.4rem; }
+.nav {
+  display: flex;
+  gap: var(--space-lg);
+}
+.nav a {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--colour-text-muted);
+  transition: color var(--transition);
+}
+.nav a:hover { color: var(--colour-text); }
+
+/* ------ Main ------ */
+.site-main {
+  flex: 1;
+  max-width: 1100px;
+  margin: 0 auto;
+  width: 100%;
+  padding: var(--space-2xl) var(--space-xl);
+}
+
+/* ------ Hero ------ */
+.hero {
+  text-align: center;
+  padding: var(--space-2xl) 0 var(--space-xl);
+}
+.hero-badge {
+  display: inline-block;
+  background: rgba(124, 106, 247, 0.15);
+  border: 1px solid rgba(124, 106, 247, 0.3);
+  color: var(--colour-primary);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: var(--space-xs) var(--space-md);
+  border-radius: 999px;
+  margin-bottom: var(--space-lg);
+}
+.hero-title {
+  font-size: clamp(3rem, 8vw, 5.5rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1.05;
+  background: linear-gradient(135deg, #fff 30%, var(--colour-primary) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: var(--space-lg);
+}
+.hero-tagline {
+  font-size: clamp(1rem, 2.5vw, 1.25rem);
+  color: var(--colour-text-muted);
+  max-width: 600px;
+  margin: 0 auto var(--space-xl);
+  line-height: 1.7;
+}
+.hero-actions {
+  display: flex;
+  gap: var(--space-md);
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+/* ------ Buttons ------ */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: 0.75rem 1.5rem;
+  border-radius: var(--radius-md);
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform var(--transition), box-shadow var(--transition), opacity var(--transition);
+}
+.btn:hover { transform: translateY(-2px); }
+.btn:active { transform: translateY(0); }
+
+.btn-primary {
+  background: var(--colour-primary);
+  color: #fff;
+  box-shadow: 0 4px 20px rgba(124, 106, 247, 0.35);
+}
+.btn-primary:hover {
+  background: var(--colour-primary-dark);
+  box-shadow: 0 6px 28px rgba(124, 106, 247, 0.5);
+}
+.btn-secondary {
+  background: var(--colour-surface);
+  color: var(--colour-text);
+  border: 1px solid var(--colour-border);
+}
+.btn-secondary:hover {
+  background: var(--colour-surface-alt);
+  border-color: rgba(255,255,255,0.15);
+}
+
+/* ------ Feature Cards ------ */
+.features {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: var(--space-lg);
+  margin-top: var(--space-2xl);
+}
+.feature-card {
+  background: var(--colour-surface);
+  border: 1px solid var(--colour-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-xl);
+  transition: border-color var(--transition), transform var(--transition), box-shadow var(--transition);
+}
+.feature-card:hover {
+  border-color: rgba(124, 106, 247, 0.4);
+  transform: translateY(-4px);
+  box-shadow: 0 12px 40px rgba(0,0,0,0.3);
+}
+.feature-icon {
+  font-size: 2rem;
+  margin-bottom: var(--space-md);
+}
+.feature-card h2 {
+  font-size: 1.1rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin-bottom: var(--space-sm);
+}
+.feature-card p {
+  font-size: 0.9rem;
+  color: var(--colour-text-muted);
+  line-height: 1.65;
+}
+
+/* ------ Footer ------ */
+.site-footer {
+  border-top: 1px solid var(--colour-border);
+  padding: var(--space-lg) var(--space-xl);
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--colour-text-faint);
+}
+
+/* ------ Responsive ------ */
+@media (max-width: 640px) {
+  .header-inner { padding: var(--space-md); }
+  .site-main { padding: var(--space-xl) var(--space-md); }
+  .nav { gap: var(--space-md); }
+}
