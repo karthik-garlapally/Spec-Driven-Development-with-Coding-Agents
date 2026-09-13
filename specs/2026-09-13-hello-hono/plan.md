@@ -8,13 +8,13 @@
 
 ## Group 2 — Application Entry Point
 
-4. Replace `src/index.ts` placeholder with a minimal Hono app
+4. Replace `src/index.ts` placeholder with `src/index.tsx` (JSX requires the `.tsx` extension)
 5. Add a single `GET /` route returning `"AgentClinic is open for business"`
 6. Call `serve()` to bind the app to a port (default 3000)
 
 ## Group 3 — Dev Script
 
-7. Add `"dev": "tsx src/index.ts"` (or `tsx watch`) to `package.json` scripts
+7. Add `"dev": "tsx watch src/index.tsx"` to `package.json` scripts
 8. Add `"typecheck": "tsc --noEmit"` to `package.json` scripts
 
 ## Group 4 — Home Page
