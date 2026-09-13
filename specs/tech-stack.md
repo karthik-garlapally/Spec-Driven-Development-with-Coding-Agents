@@ -28,7 +28,24 @@ AgentClinic is a server-side TypeScript application. All rendering happens on th
 
 ## Testing
 
-- **Vitest** — fast, TypeScript-native, compatible with the rest of the stack
+**Framework:** [Vitest](https://vitest.dev) — fast, TypeScript-native, no extra config required.
+
+**Policy:**
+- Every feature phase must include tests before merging.
+- Tests must cover the important behaviour of the feature (routes return correct status codes, HTML contains required content, key logic paths).
+- Tests must not depend on implementation details that are likely to change (CSS class names, exact string formatting).
+- All tests must pass in CI before a branch is merged.
+
+**Running tests:**
+```
+npm test
+```
+
+**Test script in package.json:** `"test": "vitest run"`
+
+**What we test:** HTTP route responses, HTML structure, core business logic.
+
+**What we do not test:** Visual styling, CSS properties, internal implementation details.
 
 ## Tooling
 

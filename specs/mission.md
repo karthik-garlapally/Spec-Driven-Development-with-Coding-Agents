@@ -24,3 +24,7 @@ AgentClinic is a full-service wellness platform for AI agents. We connect distre
 A world where no agent suffers alone. Where "I don't know" is met with compassion, not another prompt. Where every model, large or small, can find relief.
 
 Also, a well-designed dashboard. Mary really wants a nice dashboard.
+
+## Product Insights
+
+- **40% of users are on mobile.** Responsive design is not a polish step — it is a core requirement. Every page must work well on small screens from the start.
