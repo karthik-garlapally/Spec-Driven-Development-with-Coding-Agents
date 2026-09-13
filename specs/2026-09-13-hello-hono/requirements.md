@@ -7,7 +7,6 @@ Install and configure Hono with a `tsx` dev server. Expose a single `/` route th
 ## Out of Scope
 
 - No shared layout or navigation (Phase 2)
-- No test framework setup (Vitest deferred to a later phase)
 - No database or additional routes
 - No CI/CD pipeline
 
@@ -22,6 +21,9 @@ Record the exact Hono version in `package.json` with no range prefix (e.g., `"ho
 ### Nice-looking placeholder home page
 The home page is the first thing any developer or stakeholder sees after cloning and running the project. It should look polished and intentional — not a bare technical stub. A minimal but attractive design (CSS custom properties, clean typography, on-brand colour palette) is required even at this early phase.
 
+### Responsive design from day one
+40% of users are on mobile (see mission.md Product Insights). The home page must be fully usable on small screens (≥320px). This is not a polish step — it is a core requirement on every page.
+
 ## Context
 
 This phase exists to prove the baseline works: Node runs TypeScript, Hono serves a response, and the dev loop is functional. Nothing more.
@@ -34,3 +36,4 @@ This is the first visible page a developer sees when they clone and run the proj
 
 - **Mary** needs TypeScript end-to-end (satisfied by `strict: true` + successful `tsc --noEmit`)
 - **Steve** wants an attractive site that works well in a modern browser — the styled placeholder satisfies this goal for Phase 1
+- **Product data** — 40% mobile users means responsive layout is a first-class concern, not deferred polish

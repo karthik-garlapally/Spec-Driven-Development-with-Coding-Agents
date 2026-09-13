@@ -47,8 +47,26 @@ Must return the CSS file with HTTP status `200 OK`. When viewed in a browser, th
 
 `tsconfig.json` must contain `"strict": true`.
 
+### 7. Automated tests pass
+
+```
+npm test
+```
+
+All tests must pass with exit code 0. Required test coverage:
+- `GET /` returns HTTP 200
+- `GET /` response contains `<h1` and the text `AgentClinic`
+- `GET /` response contains a tagline
+- `GET /static/style.css` returns HTTP 200
+
+### 8. Responsive layout
+
+At 375px viewport width (common mobile size), the home page must:
+- Show no horizontal scroll
+- Keep nav links visible and tappable
+- Keep all text readable (not clipped or overflowing)
+
 ## Not Required
 
-- No automated tests needed for this phase
 - No CI pipeline required
 - Browser rendering not checked beyond manual visual inspection of the styled page

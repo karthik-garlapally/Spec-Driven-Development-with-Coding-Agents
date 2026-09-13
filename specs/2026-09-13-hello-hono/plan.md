@@ -37,3 +37,15 @@
 18. Run `npm run typecheck` — must exit 0 with no errors
 19. Run `npm run dev` and confirm `curl localhost:3000` returns HTML containing the heading
 20. Confirm `curl localhost:3000/static/style.css` returns the CSS file
+21. Open in a browser at 375px width and confirm the layout remains usable (nav visible, text readable, no horizontal overflow)
+
+## Group 7 — Tests (Constitution requirement)
+
+22. Install `vitest` as a dev dependency (pinned exact version)
+23. Add `"test": "vitest run"` to `package.json` scripts
+24. Create `src/index.test.ts` with route tests:
+    - GET / returns HTTP 200
+    - GET / response body contains `<h1` and the text `AgentClinic`
+    - GET / response body contains a tagline
+    - GET /static/style.css returns HTTP 200
+25. Run `npm test` — all tests must pass
