@@ -9,3 +9,6 @@ yarn-error.log*
 .pnp.js
 
 .vscode/*
+agentclinic.db
+agentclinic.db-shm
+agentclinic.db-wal
