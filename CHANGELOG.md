@@ -23,6 +23,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - 21 Vitest tests — migrations, seed data, all routes (all passing)
 - Constitution updated: PicoCSS added to Core table and CSS Approach section in `specs/tech-stack.md`
 - Phase 2 feature specification committed: `specs/2026-09-13-agents-and-ailments/`
+- MVP Phase 3 (Therapies & Booking) and Phase 4 (Staff Dashboard) implementation
+- Migrations 004 (therapies), 005 (ailment_therapies), 006 (appointments)
+- Seed data for therapies and sample appointments
+- `GET /therapies` and `GET /therapies/:id` routes
+- `GET /appointments/new`, `POST /appointments`, and `GET /appointments/:id` for booking flow
+- Server-side form validation for appointment booking
+- `GET /dashboard` route for staff overview
+- Nav bar updated with Therapies and Dashboard links
+- `styles.css` updated with responsive grid and scrollable tables for mobile support
+- 16 new Vitest test cases covering all new MVP routes, migrations, and seeds
 
 ---
 
