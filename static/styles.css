@@ -1,0 +1,58 @@
+/* ============================================================
+   AgentClinic — Project Overrides
+   Applied on top of PicoCSS classless dark theme
+   ============================================================ */
+
+/* Brand tokens */
+:root {
+  --pico-primary:        #7c6af7;
+  --pico-primary-hover:  #6355d8;
+  --pico-primary-focus:  rgba(124, 106, 247, 0.25);
+}
+
+/* ── Layout ─────────────────────────────────────────────── */
+body {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+main.container {
+  flex: 1;
+  padding-top: 2rem;
+  padding-bottom: 2rem;
+}
+
+footer.container {
+  padding-top: 1.5rem;
+  padding-bottom: 1.5rem;
+  border-top: 1px solid var(--pico-muted-border-color, rgba(255,255,255,0.1));
+  text-align: center;
+}
+
+/* ── Nav ─────────────────────────────────────────────────── */
+header nav.container {
+  padding-top: 0.75rem;
+  padding-bottom: 0.75rem;
+}
+
+/* ── Status badge colours ────────────────────────────────── */
+/* Used via emoji in components — no class required */
+
+/* ── Agent detail ailment list ───────────────────────────── */
+section ul {
+  list-style: none;
+  padding-left: 0;
+}
+
+section ul li {
+  border: 1px solid var(--pico-muted-border-color, rgba(255,255,255,0.1));
+  border-radius: var(--pico-border-radius, 0.5rem);
+  padding: 1rem;
+  margin-bottom: 0.75rem;
+}
+
+/* ── Table tweaks ────────────────────────────────────────── */
+table {
+  width: 100%;
+}
