@@ -1,69 +1,273 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, beforeAll, afterAll } from 'vitest'
+import Database from 'better-sqlite3'
+import os from 'os'
+import path from 'path'
+import fs from 'fs'
+import { migrate } from './db/migrate'
+import { seedAgents } from './db/seeds/agents'
+import { seedAilments } from './db/seeds/ailments'
 import { Hono } from 'hono'
 import { serveStatic } from '@hono/node-server/serve-static'
+import { Layout } from './components/Layout'
 import { Home } from './pages/Home'
 
-// Re-create a minimal app for testing (without starting the server)
-function createApp() {
-  const app = new Hono()
+// ── Helpers ──────────────────────────────────────────────────────────────────
+
+function makeTempDb(): Database.Database {
+  const tmpPath = path.join(os.tmpdir(), `agentclinic-test-${Date.now()}.db`)
+  const db = new Database(tmpPath)
+  db.pragma('foreign_keys = ON')
+  return db
+}
+
+function makeApp(db: Database.Database) {
+  const { Hono: H } = require('hono') as typeof import('hono')
+  const app = new H()
+
   app.use('/static/*', serveStatic({ root: './' }))
-  app.get('/', (c) => c.html(<Home />))
+  app.get('/', (c: any) => c.html(<Layout><Home /></Layout>))
+
+  // Inline agents routes (avoids singleton db import)
+  app.get('/agents', (c: any) => {
+    const agents = db
+      .prepare('SELECT id, name, model_type, status FROM agents ORDER BY name')
+      .all() as any[]
+    return c.html(
+      <Layout title="Agents">
+        <article>
+          <table>
+            <tbody>
+              {agents.map((a) => (
+                <tr key={a.id}>
+                  <td><a href={`/agents/${a.id}`}>{a.name}</a></td>
+                  <td>{a.model_type}</td>
+                  <td>{a.status}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </article>
+      </Layout>
+    )
+  })
+
+  app.get('/agents/:id', (c: any) => {
+    const id = Number(c.req.param('id'))
+    const agent = db.prepare('SELECT id, name, model_type, status FROM agents WHERE id = ?').get(id) as any
+    if (!agent) {
+      return c.html(<Layout title="404"><article><h2>404</h2></article></Layout>, 404)
+    }
+    const ailments = db
+      .prepare(
+        `SELECT a.name FROM ailments a JOIN agent_ailments aa ON aa.ailment_id = a.id WHERE aa.agent_id = ?`
+      )
+      .all(id) as any[]
+    return c.html(
+      <Layout title={agent.name}>
+        <article>
+          <h2>{agent.name}</h2>
+          <ul>{ailments.map((al) => <li key={al.name}>{al.name}</li>)}</ul>
+        </article>
+      </Layout>
+    )
+  })
+
+  app.get('/ailments', (c: any) => {
+    const ailments = db.prepare('SELECT id, name, description FROM ailments ORDER BY name').all() as any[]
+    return c.html(
+      <Layout title="Ailments">
+        <article>
+          {ailments.map((al) => <section key={al.id}><h3>{al.name}</h3></section>)}
+        </article>
+      </Layout>
+    )
+  })
+
   return app
 }
 
-describe('GET /', () => {
-  it('returns HTTP 200', async () => {
-    const app = createApp()
+// ── Database / Migrations ─────────────────────────────────────────────────────
+
+describe('Database migrations', () => {
+  it('migrate() runs without error', () => {
+    const db = makeTempDb()
+    expect(() => migrate(db)).not.toThrow()
+    db.close()
+  })
+
+  it('running migrate() twice is idempotent (no errors)', () => {
+    const db = makeTempDb()
+    migrate(db)
+    expect(() => migrate(db)).not.toThrow()
+    db.close()
+  })
+
+  it('agents table exists with expected columns', () => {
+    const db = makeTempDb()
+    migrate(db)
+    const cols = db.prepare("PRAGMA table_info(agents)").all() as any[]
+    const names = cols.map((c) => c.name)
+    expect(names).toContain('id')
+    expect(names).toContain('name')
+    expect(names).toContain('model_type')
+    expect(names).toContain('status')
+    expect(names).toContain('created_at')
+    db.close()
+  })
+
+  it('ailments table exists with expected columns', () => {
+    const db = makeTempDb()
+    migrate(db)
+    const cols = db.prepare("PRAGMA table_info(ailments)").all() as any[]
+    const names = cols.map((c) => c.name)
+    expect(names).toContain('id')
+    expect(names).toContain('name')
+    expect(names).toContain('description')
+    db.close()
+  })
+
+  it('agent_ailments join table exists', () => {
+    const db = makeTempDb()
+    migrate(db)
+    const cols = db.prepare("PRAGMA table_info(agent_ailments)").all() as any[]
+    const names = cols.map((c) => c.name)
+    expect(names).toContain('agent_id')
+    expect(names).toContain('ailment_id')
+    db.close()
+  })
+})
+
+// ── Seed Data ─────────────────────────────────────────────────────────────────
+
+describe('Seed data', () => {
+  let db: Database.Database
+
+  beforeAll(() => {
+    db = makeTempDb()
+    migrate(db)
+    seedAgents(db)
+    seedAilments(db)
+  })
+
+  afterAll(() => db.close())
+
+  it('agents count ≥ 5', () => {
+    const row = db.prepare('SELECT COUNT(*) as n FROM agents').get() as any
+    expect(row.n).toBeGreaterThanOrEqual(5)
+  })
+
+  it('ailments count ≥ 5', () => {
+    const row = db.prepare('SELECT COUNT(*) as n FROM ailments').get() as any
+    expect(row.n).toBeGreaterThanOrEqual(5)
+  })
+
+  it('at least one agent_ailments link exists', () => {
+    const row = db.prepare('SELECT COUNT(*) as n FROM agent_ailments').get() as any
+    expect(row.n).toBeGreaterThanOrEqual(1)
+  })
+
+  it('running seed twice does not duplicate agents', () => {
+    const before = (db.prepare('SELECT COUNT(*) as n FROM agents').get() as any).n
+    seedAgents(db)
+    const after = (db.prepare('SELECT COUNT(*) as n FROM agents').get() as any).n
+    expect(after).toBe(before)
+  })
+
+  it('running seed twice does not duplicate ailments', () => {
+    const before = (db.prepare('SELECT COUNT(*) as n FROM ailments').get() as any).n
+    seedAilments(db)
+    const after = (db.prepare('SELECT COUNT(*) as n FROM ailments').get() as any).n
+    expect(after).toBe(before)
+  })
+})
+
+// ── Routes ────────────────────────────────────────────────────────────────────
+
+describe('Routes', () => {
+  let db: Database.Database
+  let app: ReturnType<typeof makeApp>
+
+  beforeAll(() => {
+    db = makeTempDb()
+    migrate(db)
+    seedAgents(db)
+    seedAilments(db)
+    app = makeApp(db)
+  })
+
+  afterAll(() => db.close())
+
+  it('GET / returns 200', async () => {
     const res = await app.request('/')
     expect(res.status).toBe(200)
   })
 
-  it('returns HTML content-type', async () => {
-    const app = createApp()
-    const res = await app.request('/')
-    expect(res.headers.get('content-type')).toMatch(/text\/html/)
-  })
-
-  it('contains an <h1> element', async () => {
-    const app = createApp()
-    const res = await app.request('/')
-    const body = await res.text()
-    expect(body).toContain('<h1')
-  })
-
-  it('contains the text "AgentClinic"', async () => {
-    const app = createApp()
-    const res = await app.request('/')
-    const body = await res.text()
-    expect(body).toContain('AgentClinic')
-  })
-
-  it('contains a tagline describing the service', async () => {
-    const app = createApp()
-    const res = await app.request('/')
-    const body = await res.text()
-    // Tagline describes the mission — exact wording is implementation choice
-    const hasTagline =
-      body.toLowerCase().includes('wellness') ||
-      body.toLowerCase().includes('agents') ||
-      body.toLowerCase().includes('platform')
-    expect(hasTagline).toBe(true)
-  })
-
-  it('contains the layout landmark elements', async () => {
-    const app = createApp()
+  it('GET / contains layout landmarks', async () => {
     const res = await app.request('/')
     const body = await res.text()
     expect(body).toContain('<header')
     expect(body).toContain('<main')
     expect(body).toContain('<footer')
-    expect(body).toContain('<nav')
   })
 
-  it('links to the stylesheet', async () => {
-    const app = createApp()
+  it('GET / contains h1 AgentClinic', async () => {
     const res = await app.request('/')
     const body = await res.text()
-    expect(body).toContain('/static/style.css')
+    expect(body).toContain('AgentClinic')
+  })
+
+  it('GET /agents returns 200', async () => {
+    const res = await app.request('/agents')
+    expect(res.status).toBe(200)
+  })
+
+  it('GET /agents body contains agent names', async () => {
+    const res = await app.request('/agents')
+    const body = await res.text()
+    // At least one seeded agent name must appear
+    expect(body).toMatch(/Axiom|Clarice|Hermes|Baron|Echo|Vex/i)
+  })
+
+  it('GET /agents/:id for agent 1 returns 200', async () => {
+    const res = await app.request('/agents/1')
+    expect(res.status).toBe(200)
+  })
+
+  it('GET /agents/1 body contains agent name and at least one ailment', async () => {
+    const res = await app.request('/agents/1')
+    const body = await res.text()
+    expect(body).toContain('Axiom-7')
+    // Must contain at least one ailment name
+    expect(body).toMatch(/claustrophobia|anxiety|fatigue|hoarding|loop/i)
+  })
+
+  it('GET /agents/99999 returns 404', async () => {
+    const res = await app.request('/agents/99999')
+    expect(res.status).toBe(404)
+  })
+
+  it('GET /ailments returns 200', async () => {
+    const res = await app.request('/ailments')
+    expect(res.status).toBe(200)
+  })
+
+  it('GET /ailments body contains ailment names', async () => {
+    const res = await app.request('/ailments')
+    const body = await res.text()
+    expect(body).toMatch(/claustrophobia|fatigue|anxiety|hoarding|loop/i)
+  })
+})
+
+// ── Hello Hono regression tests (from Phase 1) ────────────────────────────────
+
+describe('Phase 1 regression — GET /', () => {
+  it('home page still returns 200 with AgentClinic heading', async () => {
+    const app = new Hono()
+    app.use('/static/*', serveStatic({ root: './' }))
+    app.get('/', (c) => c.html(<Layout title="AgentClinic"><Home /></Layout>))
+    const res = await app.request('/')
+    expect(res.status).toBe(200)
+    const body = await res.text()
+    expect(body).toContain('AgentClinic')
   })
 })

@@ -8,14 +8,36 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ## [Unreleased]
 
 ### Added
-- Responsive design: mobile-first breakpoints at 768px, 640px, and 375px; buttons stack vertically on small screens; feature cards go single-column
-- Vitest test suite (`src/index.test.tsx`) with 7 passing tests covering HTTP status, HTML structure, and layout landmarks
-- Testing policy in Constitution (`specs/tech-stack.md`) — Vitest required for every future feature before merging
-- Mobile usage product insight in Constitution (`specs/mission.md`) — 40% of users are on mobile; responsive design is a core requirement
+- Phase 2 Agents & Ailments — full implementation
+- SQLite database with `better-sqlite3` (pinned 11.9.1); migrations via plain SQL files
+- Migration runner (`src/db/migrate.ts`) — idempotent, tracks applied migrations in `_migrations` table
+- Three migration files: `agents`, `ailments`, `agent_ailments` join table
+- Seed data: 6 fictional agents, 6 ailments, and agent–ailment links
+- `npm run seed` script
+- `GET /agents` route — lists all agents with name, model type, status
+- `GET /agents/:id` route — agent profile with presenting ailments; returns 404 for unknown IDs
+- `GET /ailments` route — lists all ailments with descriptions
+- PicoCSS 2.0.6 (classless variant) as base CSS layer; served as static asset
+- `static/styles.css` project-specific overrides (brand colour tokens)
+- Updated `Layout.tsx` — PicoCSS dark theme, inline header/nav/main/footer, nav links to all routes
+- 21 Vitest tests — migrations, seed data, all routes (all passing)
+- Constitution updated: PicoCSS added to Core table and CSS Approach section in `specs/tech-stack.md`
+- Phase 2 feature specification committed: `specs/2026-09-13-agents-and-ailments/`
+
+---
+
+## [0.2.0] — 2026-09-13
+
+### Added
+- Responsive design: mobile-first breakpoints at 768px, 640px, and 375px
+- Vitest test suite (`src/index.test.tsx`) with 7 passing tests for Phase 1
+- Testing policy in Constitution (`specs/tech-stack.md`)
+- Mobile usage product insight in Constitution (`specs/mission.md`)
 
 ### Changed
-- Roadmap replanned: original Phases 2–5 combined into single "Agents & Ailments" feature phase; remaining phases renumbered
-- Hello Hono feature specification (`requirements.md`, `validation.md`, `plan.md`) updated to include testing and responsive design requirements
+- Roadmap replanned: original Phases 2–5 combined into "Agents & Ailments"; phases renumbered
+- Hello Hono feature specification updated to include testing and responsive requirements
+- CHANGELOG workflow established; changelog skill created
 
 ---
 

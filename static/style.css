@@ -1,6 +1,7 @@
 /* ============================================================
-   AgentClinic — Base Stylesheet
-   Phase 1: Hello Hono placeholder styles
+   AgentClinic — Base Stylesheet (Phase 1 styles)
+   NB: PicoCSS (pico.min.css) is loaded before this file.
+       Phase-2 overrides live in styles.css.
    ============================================================ */
 
 /* ------ Custom Properties ------ */
