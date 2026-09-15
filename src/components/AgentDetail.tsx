@@ -49,6 +49,7 @@ export const AgentDetail = ({ agent }: AgentDetailProps) => (
     </section>
 
     <footer>
+      <a href={`/appointments/new?agent_id=${agent.id}`} role="button">Book Appointment</a>
       <a href="/agents" role="button" class="secondary">← Back to all agents</a>
     </footer>
   </article>
